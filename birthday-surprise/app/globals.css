@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sky: #a7d8ff;
+  --color-rose: #ff6eb4;
+  --color-peach: #ffd6a5;
+  --color-plum: #3d1636;
+  --font-script: "Great Vibes", cursive;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-plum);
+  color: var(--color-plum);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.bg-love {
+  background: linear-gradient(-45deg, #a7d8ff, #ff6eb4, #ffd6a5, #ff6eb4, #a7d8ff);
+  background-size: 300% 300%;
+  animation: drift 16s ease infinite;
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.38);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 20px 60px rgb(61 22 54 / 0.18);
+}
+
+.btn {
+  border-radius: 999px;
+  padding: 0.9rem 2rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(90deg, #ff6eb4, #ffd6a5);
+  color: #3d1636;
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+.float-up { animation: floatUp linear infinite; }
+.twinkle { animation: twinkle ease-in-out infinite; }
+
+@keyframes drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 18px rgb(255 110 180 / 0.6); }
+  50% { box-shadow: 0 0 44px rgb(255 214 165 / 0.95); }
+}
+@keyframes floatUp {
+  from { transform: translateY(0) rotate(-12deg); opacity: 0; }
+  10%, 80% { opacity: 0.8; }
+  to { transform: translateY(-115vh) rotate(18deg); opacity: 0; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-love, .btn, .float-up, .twinkle { animation: none; }
+  .float-up { display: none; }
+}
