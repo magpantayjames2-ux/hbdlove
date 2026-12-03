@@ -10,8 +10,10 @@ import MemoryWall from "./MemoryWall";
 import Finale from "./Finale";
 import MusicButton from "./MusicButton";
 import Particles from "./Particles";
+import TheEnd from "./TheEnd";
+import { FLOWER_MUSIC_SRC, MUSIC_SRC } from "@/lib/config";
 
-const STEPS = ["welcome", "video", "letter", "slideshow", "wall", "finale"];
+const STEPS = ["welcome", "video", "letter", "slideshow", "wall", "finale", "end"];
 
 export default function Experience({ photos }) {
   const [step, setStep] = useState("welcome");
@@ -27,7 +29,7 @@ export default function Experience({ photos }) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (step !== "video" && step !== "welcome") music.current?.main();
+    music.current?.stop(); // each section starts its own music
   }, [step]);
 
   // Stable callbacks so section timers are not restarted by re-renders.
@@ -37,11 +39,17 @@ export default function Experience({ photos }) {
   const toSlides = useCallback(() => next("letter"), [next]);
   const toWall = useCallback(() => next("slideshow"), [next]);
 
+  const slideMusic = useCallback((on) => {
+    if (on) music.current?.play(MUSIC_SRC);
+    else music.current?.stop();
+  }, []);
+  const toEnd = useCallback(() => next("finale"), [next]);
+
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>{loading && <LoadingScreen key="loading" />}</AnimatePresence>
-      <MusicButton ref={music} />
-      {step !== "video" && <Particles />}
+      <MusicButton ref={music} visible={step === "video" || step === "slideshow"} />
+      {step !== "video" && step !== "end" && <Particles />}
 
       {!loading && (
         <AnimatePresence mode="wait">
@@ -52,16 +60,17 @@ export default function Experience({ photos }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.9 }}
           >
-            {step === "welcome" && <Welcome onOpen={() => { music.current?.startFlower(); go("video"); }} />}
+            {step === "welcome" && <Welcome onOpen={() => { music.current?.unlock(); go("video"); }} />}
             {step === "video" && <FlowerVideo
                 onDone={toLetter}
-                onPlay={() => music.current?.resume()}
-                onPause={() => music.current?.hold()}
+                onPlay={() => music.current?.play(FLOWER_MUSIC_SRC)}
+                onPause={() => music.current?.stop()}
               />}
             {step === "letter" && <Letter onDone={toSlides} />}
-            {step === "slideshow" && <Slideshow photos={photos} onDone={toWall} />}
+            {step === "slideshow" && <Slideshow photos={photos} onDone={toWall} onMusic={slideMusic} />}
             {step === "wall" && <MemoryWall photos={photos} onDone={() => go("finale")} />}
-            {step === "finale" && <Finale onReplay={() => go("welcome")} />}
+            {step === "finale" && <Finale onEnd={toEnd} />}
+            {step === "end" && <TheEnd />}
           </motion.main>
         </AnimatePresence>
       )}

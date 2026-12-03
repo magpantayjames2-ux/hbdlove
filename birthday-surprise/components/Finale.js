@@ -4,7 +4,13 @@ import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { FINAL_LINES } from "@/lib/config";
 
-export default function Finale({ onReplay }) {
+export default function Finale({ onEnd }) {
+  // Gives her time to read, then ends the experience.
+  useEffect(() => {
+    const t = setTimeout(onEnd, 15000);
+    return () => clearTimeout(t);
+  }, [onEnd]);
+
   useEffect(() => {
     const burst = (x, delay) =>
       setTimeout(
@@ -45,7 +51,6 @@ export default function Finale({ onReplay }) {
           </motion.p>
         ))}
       </div>
-      <button className="btn relative z-30 mt-12" onClick={onReplay}>Replay Our Journey</button>
     </section>
   );
 }

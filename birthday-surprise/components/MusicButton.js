@@ -1,51 +1,62 @@
 "use client";
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { FLOWER_MUSIC_SRC, MUSIC_SRC } from "@/lib/config";
+import { FLOWER_MUSIC_SRC } from "@/lib/config";
 
 // One audio element for both songs: phones only need it unlocked by one tap.
-const MusicButton = forwardRef(function MusicButton(_, ref) {
+const MusicButton = forwardRef(function MusicButton({ visible }, ref) {
   const audio = useRef(null);
-  const src = useRef(MUSIC_SRC);
-  const wanted = useRef(false);
-  const [playing, setPlaying] = useState(false);
+  const src = useRef(FLOWER_MUSIC_SRC);
+  const active = useRef(false); // is the video or slideshow playing?
+  const muted = useRef(false);
+  const [off, setOff] = useState(false);
 
   const run = () => {
-    if (wanted.current) audio.current.play().catch((e) => {
-      if (e.name === "NotAllowedError") { wanted.current = false; setPlaying(false); }
+    if (!active.current || muted.current) return;
+    audio.current.play().catch((e) => {
+      if (e.name !== "NotAllowedError") return;
+      muted.current = true;
+      setOff(true);
     });
-  };
-  const use = (next) => {
-    if (src.current !== next) {
-      src.current = next;
-      audio.current.src = next;
-    }
-    run();
-  };
-  const turn = (on) => {
-    wanted.current = on;
-    setPlaying(on);
-    if (on) run();
-    else audio.current.pause();
   };
 
   useImperativeHandle(ref, () => ({
-    // Call directly from a tap.
-    startFlower: () => { wanted.current = true; setPlaying(true); use(FLOWER_MUSIC_SRC); },
-    main: () => use(MUSIC_SRC),
-    hold: () => audio.current.pause(),
-    resume: run,
+    // Call from a tap. Nothing is heard until the video starts.
+    unlock: () => {
+      audio.current.play().catch(() => {});
+      audio.current.pause();
+    },
+    play: (next) => {
+      active.current = true;
+      if (src.current !== next) {
+        src.current = next;
+        audio.current.src = next;
+      }
+      run();
+    },
+    stop: () => {
+      active.current = false;
+      audio.current.pause();
+    },
   }));
+
+  const toggle = () => {
+    muted.current = !off;
+    setOff(!off);
+    if (muted.current) audio.current.pause();
+    else run();
+  };
 
   return (
     <>
-      <audio ref={audio} src={MUSIC_SRC} loop preload="auto" />
-      <button
-        className="glass fixed right-3 top-3 z-[45] cursor-pointer rounded-full px-4 py-2 text-sm font-semibold"
-        onClick={() => turn(!playing)}
-        aria-pressed={playing}
-      >
-        {playing ? "❚❚ Pause Music" : "♫ Play Music"}
-      </button>
+      <audio ref={audio} src={FLOWER_MUSIC_SRC} loop preload="auto" />
+      {visible && (
+        <button
+          className="glass fixed right-3 top-3 z-[45] cursor-pointer rounded-full px-4 py-2 text-sm font-semibold"
+          onClick={toggle}
+        >
+          {off ? "♫ Play Music" : "❚❚ Pause Music"}
+        </button>
+      )}
     </>
   );
 });

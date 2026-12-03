@@ -25,7 +25,8 @@ export default function FlowerVideo({ onDone, onPlay, onPause }) {
         controls
         muted
         playsInline
-        onPlay={onPlay}
+        onPlaying={onPlay}
+        onWaiting={onPause}
         onPause={onPause}
         preload="auto"
         onEnded={onDone}

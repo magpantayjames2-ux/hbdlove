@@ -4,7 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { SLIDE_MS } from "@/lib/config";
 
-export default function Slideshow({ photos, onDone }) {
+export default function Slideshow({ photos, onDone, onMusic }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [loaded, setLoaded] = useState(() => new Set());
@@ -12,6 +12,12 @@ export default function Slideshow({ photos, onDone }) {
   // The 2 seconds start once the photo has loaded, so slow data never skips one.
   const ready = loaded.has(i);
   const markReady = (n) => setLoaded((s) => (s.has(n) ? s : new Set(s).add(n)));
+
+  // The song plays only while the photos are playing.
+  useEffect(() => {
+    onMusic(photos.length > 0 && !paused);
+    return () => onMusic(false);
+  }, [paused, photos.length, onMusic]);
 
   useEffect(() => {
     if (!photos.length || paused) return;
