@@ -11,7 +11,7 @@ import Finale from "./Finale";
 import MusicButton from "./MusicButton";
 import Particles from "./Particles";
 import TheEnd from "./TheEnd";
-import { FLOWER_MUSIC_SRC, MUSIC_SRC } from "@/lib/config";
+import { MUSIC_SRC } from "@/lib/config";
 
 const STEPS = ["welcome", "video", "letter", "slideshow", "wall", "finale", "end"];
 
@@ -48,7 +48,7 @@ export default function Experience({ photos }) {
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>{loading && <LoadingScreen key="loading" />}</AnimatePresence>
-      <MusicButton ref={music} visible={step === "video" || step === "slideshow"} />
+      <MusicButton ref={music} visible={step === "slideshow"} />
       {step !== "video" && step !== "end" && <Particles />}
 
       {!loading && (
@@ -61,11 +61,7 @@ export default function Experience({ photos }) {
             transition={{ duration: 0.9 }}
           >
             {step === "welcome" && <Welcome onOpen={() => { music.current?.unlock(); go("video"); }} />}
-            {step === "video" && <FlowerVideo
-                onDone={toLetter}
-                onPlay={() => music.current?.play(FLOWER_MUSIC_SRC)}
-                onPause={() => music.current?.stop()}
-              />}
+            {step === "video" && <FlowerVideo onDone={toLetter} />}
             {step === "letter" && <Letter onDone={toSlides} />}
             {step === "slideshow" && <Slideshow photos={photos} onDone={toWall} onMusic={slideMusic} />}
             {step === "wall" && <MemoryWall photos={photos} onDone={() => go("finale")} />}

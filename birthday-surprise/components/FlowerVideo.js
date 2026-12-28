@@ -3,16 +3,21 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { VIDEO_SRC } from "@/lib/config";
 
-export default function FlowerVideo({ onDone, onPlay, onPause }) {
+// Birthday greeting video (with its own sound). No background music here.
+export default function FlowerVideo({ onDone }) {
   const ref = useRef(null);
+  const [silent, setSilent] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
-    // The timelapse has no sound, so muted autoplay is allowed everywhere.
-    video.muted = true;
-    video.play().catch(() => {});
-    // The file may have failed before React attached its listener.
+    // She just tapped "Open Your Surprise", so sound is normally allowed.
+    // If the browser refuses, play muted and offer a "Tap for sound" button.
+    video.play().catch(() => {
+      video.muted = true;
+      setSilent(true);
+      video.play().catch(() => {});
+    });
     if (video.error || video.networkState === 3) setFailed(true);
   }, []);
 
@@ -23,11 +28,7 @@ export default function FlowerVideo({ onDone, onPlay, onPause }) {
         className="h-full w-full object-contain"
         src={VIDEO_SRC}
         controls
-        muted
         playsInline
-        onPlaying={onPlay}
-        onWaiting={onPause}
-        onPause={onPause}
         preload="auto"
         onEnded={onDone}
         onError={() => setFailed(true)}
@@ -35,13 +36,14 @@ export default function FlowerVideo({ onDone, onPlay, onPause }) {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 2 }}
       />
+      {/* Shown briefly, then fades so it never covers faces. */}
       <motion.p
-        className="pointer-events-none absolute inset-x-4 top-[8dvh] z-30 text-center font-script text-4xl text-white [text-shadow:0_0_24px_#ff6eb4,0_2px_8px_#000] sm:text-6xl"
+        className="pointer-events-none absolute inset-x-4 top-[6dvh] z-30 text-center font-script text-4xl text-white [text-shadow:0_0_24px_#ff6eb4,0_2px_8px_#000] sm:text-6xl"
         initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 1.6 }}
+        animate={{ opacity: [0, 1, 1, 0], y: 0 }}
+        transition={{ delay: 1, duration: 6, times: [0, 0.25, 0.8, 1] }}
       >
-        Every petal was made with love.
+        A birthday greeting, just for you ❤️
       </motion.p>
 
       <div className="absolute inset-x-0 bottom-24 z-30 flex flex-col items-center gap-3 px-4 text-center">
@@ -50,9 +52,14 @@ export default function FlowerVideo({ onDone, onPlay, onPause }) {
             The video could not be loaded. Check public/video/flower-video.mp4
           </p>
         )}
-        <button className="glass cursor-pointer rounded-full px-5 py-2 text-sm text-white" onClick={onDone}>
-          Continue →
-        </button>
+        {silent && !failed && (
+          <button
+            className="btn"
+            onClick={() => { ref.current.muted = false; setSilent(false); ref.current.play(); }}
+          >
+            Tap for sound
+          </button>
+        )}
       </div>
     </section>
   );
